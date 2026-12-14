@@ -105,7 +105,7 @@ for (const entry of entries) {
     entry.sha = sha
     // Hybrid entries front a statement (href points at a comment, not this
     // repo) while the pin backs the score; only permalink hrefs re-pin.
-    if (entry.href.includes(`github.com/${entry.repo}/blob/`)) {
+    if (entry.href.startsWith(`https://github.com/${entry.repo}/blob/`)) {
       entry.href = `https://github.com/${entry.repo}/blob/${sha}/${entry.path}`
     }
     entry.provenAt = branch.commit.commit.committer.date.slice(0, 10)
