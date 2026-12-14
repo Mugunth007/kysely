@@ -660,6 +660,7 @@
   {
     "name": "Tamery",
     "repo": "razil171/tamery",
+    "upstream": "wannabespace/tamery",
     "path": "apps/app/src/core/queries/triggers/list/index.ts",
     "sha": "6da70dcec46fa47a4e7c09fe3cd1cedbd77fec81",
     "href": "https://web.archive.org/web/20261214144846/https://github.com/razil171/tamery/blob/6da70dcec46fa47a4e7c09fe3cd1cedbd77fec81/apps/app/src/core/queries/triggers/list/index.ts",

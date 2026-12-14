@@ -328,6 +328,7 @@ interface ProofEntry {
   href: string
   group: string
   repo?: string
+  upstream?: string
   path?: string
   sha?: string
   provenAt?: string

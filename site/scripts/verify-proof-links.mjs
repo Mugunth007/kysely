@@ -11,6 +11,11 @@
  *   4. On failure, keeps the existing permalink (old proof remains valid
  *      forever) and prints a warning so we can investigate.
  *
+ * Entries with an `upstream` pin a public fork of a project that went
+ * private. While `upstream` is private they are never re-pinned: the fork's
+ * owner could push their own commits. Once `upstream` is public again the
+ * script warns, so the entry can move back to it.
+ *
  * Entries without a `repo` (statements, issue comments) keep their href, but
  * get `provenAt` stamped once from the statement's publish date: issue
  * comments via the GitHub API, x.com posts via their snowflake id. Other
@@ -76,6 +81,19 @@ for (const entry of entries) {
         failures++
         console.warn(`warn ${entry.name}: ${error.message}`)
       }
+    }
+    continue
+  }
+
+  if (entry.upstream) {
+    try {
+      await github(`/repos/${entry.upstream}`)
+      failures++
+      console.warn(
+        `warn ${entry.name}: ${entry.upstream} is public again; move \`repo\` back to it and drop \`upstream\``,
+      )
+    } catch {
+      console.log(`ok   ${entry.name}: ${entry.upstream} is private; pin kept`)
     }
     continue
   }
