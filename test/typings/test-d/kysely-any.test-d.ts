@@ -55,6 +55,44 @@ async function testKyselyAnySelects(db: Kysely<any>) {
     .select(['spam', 'f1.bar', 'f2.baz', 'doesnotexists.fux'])
     .execute()
   expectType<{ spam: any; bar: any; baz: any; fux: any }[]>(r9)
+
+  await db
+    .selectFrom('person')
+    .selectAll()
+    .where('id', 'in', (eb) => eb.selectFrom('pet').select('owner_id'))
+    .having('id', '=', (eb) => eb.selectFrom('pet').select('owner_id'))
+    .where((eb) =>
+      eb('id', '=', (eb2) => eb2.selectFrom('pet').select('owner_id')).or(
+        'id',
+        '=',
+        (eb2) => eb2.selectFrom('pet').select('owner_id'),
+      ),
+    )
+    .where((eb) =>
+      eb('id', '=', (eb2) => eb2.selectFrom('pet').select('owner_id')).and(
+        'id',
+        '=',
+        (eb2) => eb2.selectFrom('pet').select('owner_id'),
+      ),
+    )
+    .where((eb) =>
+      eb.parens('id', '=', (eb2) => eb2.selectFrom('pet').select('owner_id')),
+    )
+    .select((eb) => [
+      eb
+        .case()
+        .when('id', '=', (eb2) => eb2.selectFrom('pet').select('owner_id'))
+        .then(1)
+        .end()
+        .as('k'),
+      eb.fn
+        .count('id')
+        .filterWhere('id', '=', (eb2) =>
+          eb2.selectFrom('pet').select('owner_id'),
+        )
+        .as('c'),
+    ])
+    .execute()
 }
 
 async function testKyselyAnyInserts(db: Kysely<any>) {
